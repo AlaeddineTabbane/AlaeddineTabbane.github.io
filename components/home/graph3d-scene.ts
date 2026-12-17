@@ -195,7 +195,7 @@ export function mount(host: HTMLElement, labels: GraphLabels, onReady: () => voi
       const x = (p.x * 0.5 + 0.5) * w + tag.dx;
       const y = (-p.y * 0.5 + 0.5) * h + tag.dy;
       tag.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(${tag.dx ? '0' : '-50%'}, -50%)`;
-      tag.el.style.opacity = (0.5 + 0.5 * Math.min(1, Math.max(0, (depth + R) / (2 * R)))).toFixed(2);
+      tag.el.style.opacity = (0.86 + 0.14 * Math.min(1, Math.max(0, (depth + R) / (2 * R)))).toFixed(2);
     }
 
     if (first) {

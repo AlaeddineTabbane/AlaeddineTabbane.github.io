@@ -103,7 +103,7 @@ export function McpDemo({ t }: { t: DemoText }) {
         </div>
       </div>
 
-      <p className="mt-4 max-w-3xl text-sm leading-relaxed text-faint">{t.disclaimer}</p>
+      <p className="mt-4 max-w-[66ch] text-sm leading-relaxed text-faint">{t.disclaimer}</p>
 
       <h3 className="mt-14 font-mono text-xs uppercase tracking-[0.18em] text-accent">{t.lessonsHeading}</h3>
       <ol className="mt-5 grid gap-x-8 gap-y-8 border-t border-rule pt-8 md:grid-cols-3">

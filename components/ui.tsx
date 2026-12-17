@@ -89,7 +89,7 @@ export function PageHeader({ back, chat, kicker, title, lead, children }: { back
       {kicker && <p className="seq-body mt-6 font-mono text-xs uppercase tracking-[0.2em] text-accent">{kicker}</p>}
       <div className={`g-big relative ${kicker ? 'mt-3' : chat ? '' : 'mt-6'}`}>
         <GraphNode />
-        <h1 style={{ '--i': 1 } as React.CSSProperties} className="seq-body g-in font-display text-5xl leading-[1.02] sm:text-6xl">{title}</h1>
+        <h1 style={{ '--i': 1 } as React.CSSProperties} className="seq-body g-in font-display text-[clamp(1.75rem,9.4vw,3rem)] leading-[1.02] [overflow-wrap:anywhere] sm:text-6xl">{title}</h1>
       </div>
       {lead && <p style={{ '--i': 2 } as React.CSSProperties} className="seq-body mt-5 max-w-2xl text-lg leading-relaxed text-soft">{lead}</p>}
       {children && <div style={{ '--i': 3 } as React.CSSProperties} className="seq-body">{children}</div>}

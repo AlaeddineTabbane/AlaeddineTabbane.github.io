@@ -29,7 +29,7 @@ export function ExperiencePage({ lang }: { lang: Lang }) {
                 </p>
                 <ul className="mt-4 max-w-3xl space-y-3 text-[16px] leading-relaxed text-soft">
                   {r.bullets.map((b) => (
-                    <li key={b} className="flex gap-3">
+                    <li key={b} className="flex max-w-[62ch] gap-3">
                       <span aria-hidden className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
                       <span>{b}</span>
                     </li>

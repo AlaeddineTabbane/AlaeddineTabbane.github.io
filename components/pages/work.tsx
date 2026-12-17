@@ -23,7 +23,7 @@ function SmallProjects({ title, items }: { title: string; items: SmallProject[] 
             <h3 className="flex items-start justify-between gap-3 text-lg font-medium leading-snug">
               {m.name}
               {m.href && (
-                <a href={m.href} target="_blank" rel="noopener noreferrer" aria-label={m.name} className="-m-3 p-3 text-faint transition-colors hover:text-accent">
+                <a href={m.href} target="_blank" rel="noopener noreferrer" aria-label={m.name} className="-m-3.5 p-3.5 text-faint transition-colors hover:text-accent">
                   <ExternalLink className="h-4 w-4" aria-hidden />
                 </a>
               )}
@@ -52,7 +52,7 @@ export function ProjectsPage({ lang }: { lang: Lang }) {
                 <div className="[transform-style:preserve-3d]">
                   <p className="font-mono text-xs text-faint">{p.year} · {p.role}</p>
                   <div className="z2 mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <h2 className="font-display text-4xl leading-tight transition-colors group-hover:text-accent sm:text-5xl">{p.name}</h2>
+                    <h2 className="min-w-0 font-display text-[clamp(1.75rem,9.4vw,2.25rem)] leading-tight [overflow-wrap:anywhere] transition-colors group-hover:text-accent sm:text-5xl">{p.name}</h2>
                     {getProjectMeta(p.slug)?.hasDemo && (
                       <span className="rounded-full bg-mark px-2.5 py-1 font-mono text-xs font-normal uppercase leading-none tracking-wider text-on-mark">{t.projects.demoBadge}</span>
                     )}
@@ -102,7 +102,7 @@ export function ProjectPage({ lang, slug }: { lang: Lang; slug: string }) {
                 <dt className="font-mono text-xs uppercase tracking-wider text-faint">{t.projects.linksLabel}</dt>
                 <dd className="mt-1 flex flex-wrap gap-4">
                   {p.links.map((l) => (
-                    <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={`${t.projects.visit} ${l.label}`} className="inline-flex items-center gap-1.5 underline decoration-rule underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">
+                    <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={`${t.projects.visit} ${l.label}`} className="relative inline-flex items-center gap-1.5 underline decoration-rule after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">
                       {l.label} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                     </a>
                   ))}
@@ -166,7 +166,7 @@ export function ProjectPage({ lang, slug }: { lang: Lang; slug: string }) {
 
         <nav aria-label={t.projects.next} className="mt-20 border-t border-rule pt-10">
           <p className="font-mono text-xs uppercase tracking-wider text-faint">{t.projects.next}</p>
-          <Link href={localize(lang, `/projects/${next.slug}/`)} className="group mt-3 inline-flex items-center gap-3 font-display text-4xl transition-colors hover:text-accent sm:text-5xl">
+          <Link href={localize(lang, `/projects/${next.slug}/`)} className="group mt-3 inline-flex min-h-11 max-w-full items-center gap-3 font-display text-[clamp(1.5rem,7.4vw,2.25rem)] transition-colors hover:text-accent sm:text-5xl">
             {next.name} <ArrowRight className="h-7 w-7 transition-transform group-hover:translate-x-1" aria-hidden />
           </Link>
         </nav>

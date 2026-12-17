@@ -14,7 +14,7 @@ export function PostRow({ post, lang, tagLabels, as: Heading = 'h3' }: { post: P
         <p className="flex items-center gap-2 self-start font-mono text-xs leading-6 text-faint"><FileText className="h-3.5 w-3.5" /><time dateTime={post.date}>{formatPostDate(post.date, lang)}</time></p>
         <div>
           <Heading className="text-xl font-medium leading-snug transition-colors group-hover:text-accent"><span className="u-mark">{post.title}</span></Heading>
-          <p className="mt-2 max-w-2xl leading-relaxed text-soft">{post.excerpt}</p>
+          <p className="mt-2 max-w-[60ch] leading-relaxed text-soft">{post.excerpt}</p>
           <div className="mt-3 flex flex-wrap gap-1.5">{post.tags.map((tag) => <Tag key={tag}>{tagLabels[tag]}</Tag>)}</div>
         </div>
       </Link>

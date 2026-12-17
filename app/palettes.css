@@ -23,6 +23,7 @@ html[data-palette="news"] .border-rule { border-color: var(--ink) !important; }
 html[data-palette="news"] .border-t.border-rule { border-top: 3px double var(--ink) !important; }
 html[data-palette="news"] .bg-surface { border: 1px solid var(--ink) !important; }
 html[data-palette="news"] .mark-sweep { background-image: linear-gradient(transparent 62%, var(--mark) 62%); color: var(--ink); }
+html[data-palette="news"][data-theme="dark"] .mark-sweep { background-image: linear-gradient(transparent 62%, color-mix(in srgb, var(--mark) 30%, transparent) 62%); }
 html[data-palette="news"] body { background-image: linear-gradient(90deg, rgb(var(--shade) / 0.05) 1px, transparent 1px); background-size: 25% 100%; }
 
 /* Frost */

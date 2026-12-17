@@ -24,9 +24,19 @@ interface PageMeta {
  * Metadata shared by every page: canonical URL, the link to the same page in
  * the other language (hreflang), and the social preview.
  */
-export function pageMetadata({ lang, path, title, description, image, type = 'website', publishedTime }: PageMeta): Metadata {
+/** Cuts a text at a word boundary so that search results show it whole. */
+function clip(text: string, max = 160): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:.–—-]+$/, '')}…`;
+}
+
+export function pageMetadata({ lang, path, title, description: longDescription, image, type = 'website', publishedTime }: PageMeta): Metadata {
   const t = getDict(lang);
-  const fullTitle = title ? `${title} — ${PERSON}` : t.meta.title;
+  // A long title keeps its own words and drops the site name.
+  const withName = title ? `${title} — ${PERSON}` : t.meta.title;
+  const fullTitle = title && withName.length > 65 ? title : withName;
+  const description = clip(longDescription);
   const url = localize(lang, path);
   const img = ogImage(image, lang);
   return {

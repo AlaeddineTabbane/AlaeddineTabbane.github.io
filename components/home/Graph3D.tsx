@@ -15,6 +15,8 @@ export function Graph3D({ children, labels, alt, className = '', style }: { chil
   useEffect(() => {
     const host = stage.current;
     if (!host || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (conn?.saveData || /2g$/.test(conn?.effectiveType ?? '')) return;
     let gone = false;
     let stop = () => {};
     const start = () => {

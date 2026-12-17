@@ -12,6 +12,21 @@ export function PalettePicker({ label }: { label: string }) {
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState<string>(PALETTES[0].id);
   const box = useRef<HTMLDivElement>(null);
+  // On phones the button steps aside while the visitor scrolls down to read.
+  const [away, setAway] = useState(false);
+
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 12) return;
+      const nearEnd = y + window.innerHeight > document.documentElement.scrollHeight - 80;
+      setAway(y > last && y > 240 && !nearEnd);
+      last = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     // Read the choice the inline script already applied before the first paint.
@@ -52,7 +67,7 @@ export function PalettePicker({ label }: { label: string }) {
   };
 
   return (
-    <div ref={box} className="no-print fixed bottom-4 right-4 z-50">
+    <div ref={box} className={`fab no-print fixed bottom-4 right-4 z-50${away && !open ? ' fab-away' : ''}`}>
       {open && (
         <ul role="listbox" aria-label={label} className="pop-in absolute bottom-14 right-0 max-h-[70vh] w-60 overflow-y-auto rounded-2xl border border-edge bg-surface p-1.5 shadow-[0_18px_40px_-18px_rgb(var(--shade)/0.55)]">
           {PALETTES.map((p) => (

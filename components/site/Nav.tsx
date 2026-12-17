@@ -58,7 +58,7 @@ export function Nav({ lang, t, switchHref, email, emailLabel }: { lang: Lang; t:
   return (
     <header className="sticky top-0 z-50 border-b border-rule bg-paper/85 backdrop-blur-md">
       <nav aria-label={t.primary} className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-5 sm:px-8">
-        <Link href={localize(lang, '/')} className="flex min-h-11 items-center gap-2.5 text-[15px] font-semibold tracking-tight">
+        <Link href={localize(lang, '/')} className="relative flex min-h-11 items-center gap-2.5 text-[15px] font-semibold tracking-tight max-sm:after:absolute max-sm:after:inset-y-0 max-sm:after:-inset-x-2 max-sm:after:content-['']">
           <Logo className="h-7 w-7 shrink-0" />
           <span className="max-[419px]:sr-only">Alaeddine Tabbane</span>
         </Link>

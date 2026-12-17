@@ -51,7 +51,7 @@ export function WorkSection({ lang }: { lang: Lang }) {
               <div>
                 <p className="font-mono text-xs text-soft">{p.year} · {p.role}</p>
                 <div className="z2 mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <h3 className="font-display text-3xl leading-tight sm:text-4xl">
+                  <h3 className="min-w-0 font-display text-[clamp(1.5rem,7.5vw,1.875rem)] leading-tight [overflow-wrap:anywhere] sm:text-4xl">
                   <Link href={localize(lang, `/projects/${p.slug}/`)} className="inline-flex items-center gap-3 transition-colors after:absolute after:inset-0 after:content-[''] group-hover:text-accent">
                     <span className="u-mark">{p.name}</span>
                     <ArrowRight className="h-6 w-6 shrink-0 text-faint transition-[transform,color] duration-200 group-hover:translate-x-1 group-hover:text-accent motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" aria-hidden />
@@ -128,11 +128,12 @@ export function StackSection({ lang }: { lang: Lang }) {
           return (
           <div key={g.label} className="reveal ai-host group grid gap-x-8 gap-y-2 border-b border-rule py-5 sm:grid-cols-[12rem_minmax(0,1fr)]">
             <dt className="flex items-start gap-2.5 font-mono text-xs uppercase leading-7 tracking-wider text-faint">{Icon && <span className="ai-in mt-1.5 text-soft transition-colors group-hover:text-accent"><Icon className="h-4 w-4" /></span>}{g.label}</dt>
-            <dd className="leading-7 text-soft">
+            <dd className="min-w-0 leading-7 text-soft">
               {g.items.map((item, i) => (
                 <span key={item}>
-                  {i > 0 && <span className="px-2 text-faint" aria-hidden>/</span>}
                   <span className={i < 3 ? 'text-ink' : undefined}>{item}</span>
+                  {i < g.items.length - 1 && <span className="px-2 text-faint" aria-hidden>/</span>}
+                  <wbr />
                 </span>
               ))}
             </dd>
