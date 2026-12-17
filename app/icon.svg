@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- An "A" drawn as an agent connected to its tools. -->
+  <rect width="64" height="64" rx="14" fill="#1b1a17"/>
+  <g stroke="#f3efe6" stroke-width="4" stroke-linecap="round">
+    <path d="M32 15 16 49M32 15l16 34M24 36h16"/>
+  </g>
+  <circle cx="32" cy="15" r="7" fill="#c8f560"/>
+  <circle cx="16" cy="49" r="6" fill="#f3efe6"/>
+  <circle cx="48" cy="49" r="6" fill="#f3efe6"/>
+</svg>

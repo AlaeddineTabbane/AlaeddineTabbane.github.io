@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The MCP server, in 3D · experiment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#f3efe6; --surface:#fbf9f4; --ink:#1b1a17; --soft:#4d493f; --faint:#6b665b; --rule:#cfc8b8; --edge:#8a8477; --mark:#c8f560; --on-mark:#1b1a17; --accent:#0b6e4d; }
+  :root[data-theme=dark] { --paper:#121210; --surface:#1c1c19; --ink:#f1ede3; --soft:#bdb8ab; --faint:#938e82; --rule:#35342f; --edge:#6b685f; --accent:#8fd9a8; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: 'Bricolage Grotesque', system-ui, sans-serif; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  canvas { position: fixed; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  canvas.grabbing { cursor: grabbing; } canvas.pointing { cursor: pointer; }
+  .hud { position: fixed; z-index: 2; pointer-events: none; }
+  .hud > * { pointer-events: auto; }
+  .top { inset: 0 0 auto 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 22px clamp(16px, 4vw, 40px); }
+  .back { color: var(--soft); text-decoration: none; font-size: 12px; display: inline-flex; min-height: 44px; align-items: center; }
+  .back:hover { color: var(--ink); }
+  h1 { margin: 2px 0 0; font-size: clamp(1.7rem, 4.4vw, 3rem); line-height: 1.04; font-weight: 800; letter-spacing: -0.02em; max-width: 13ch; text-wrap: balance; }
+  h1 mark { background: var(--mark); color: var(--on-mark); padding: 0 .16em; border-radius: .18em; }
+  .lead { margin: 12px 0 0; max-width: 34ch; color: var(--soft); font-size: 15px; line-height: 1.5; }
+  .scopes { display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--edge); border-radius: 999px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(8px); }
+  .scopes span { padding: 0 6px 0 12px; font-size: 12px; color: var(--faint); text-transform: uppercase; letter-spacing: .1em; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .scopes button { min-height: 44px; min-width: 60px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--soft); font-size: 13px; transition: background-color .15s, color .15s; }
+  .scopes button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+  .panel { left: clamp(16px, 4vw, 40px); bottom: 22px; width: min(430px, calc(100vw - 32px)); border: 1px solid var(--rule); border-radius: 18px; background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(10px); overflow: hidden; }
+  .panel header { display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--rule); font-size: 12px; color: var(--faint); }
+  .panel header b { color: var(--accent); font-weight: 500; }
+  .log { margin: 0; padding: 10px 14px; height: 92px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; font-size: 12px; list-style: none; }
+  .log li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--soft); }
+  .log li b { font-weight: 500; color: var(--ink); } .log li .ok { color: var(--accent); } .log li .no { color: var(--faint); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px 14px; border-top: 1px solid var(--rule); }
+  .chips button { min-height: 32px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 999px; background: var(--surface); font-size: 12px; transition: border-color .15s, color .15s, opacity .15s; }
+  .chips button:hover { border-color: var(--ink); }
+  .chips button[data-off] { color: var(--faint); border-color: var(--rule); text-decoration: line-through; }
+  .hint { right: clamp(16px, 4vw, 40px); bottom: 26px; font-size: 12px; color: var(--faint); text-align: right; line-height: 1.7; }
+  .labels { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  .labels span { position: absolute; left: 0; top: 0; font-size: 12px; color: var(--soft); white-space: nowrap; will-change: transform; opacity: 0; transition: opacity .3s; }
+  .labels span.on { opacity: 1; }
+  .labels span.tool { padding: 3px 8px; border-radius: 999px; background: var(--ink); color: var(--paper); }
+  .fallback { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--soft); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (max-width: 760px) { .hint { display: none; } .lead { display: none; } .top { flex-direction: column; } .log { height: 58px; } .chips { flex-wrap: nowrap; overflow-x: auto; } .chips button { flex: none; min-height: 40px; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<script>
+  // Same theme choice as the main site: the saved one, or the system one.
+  (function () { var t; try { t = localStorage.getItem('theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = t; })();
+</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="stage" aria-label="A 3D model of an MCP server: an AI agent on top, the server in the middle, and its ten tools orbiting four groups below." role="img"></canvas>
+<div class="labels mono" id="labels" aria-hidden="true"></div>
+
+<div class="hud top">
+  <div>
+    <a class="back mono" href="/projects/navoy/">← Back to the Navoy case study</a>
+    <h1>The tools <mark>AI agents call</mark>, in 3D.</h1>
+    <p class="lead">One server, ten typed tools, three access levels. Change the token and watch tools disappear.</p>
+  </div>
+  <div class="scopes mono" role="group" aria-label="Token scope">
+    <span>scope</span>
+    <button type="button" data-scope="viewer" aria-pressed="false">viewer</button>
+    <button type="button" data-scope="editor" aria-pressed="false">editor</button>
+    <button type="button" data-scope="owner" aria-pressed="true">owner</button>
+  </div>
+</div>
+
+<section class="hud panel mono" aria-label="Tool calls">
+  <header><span>POST /demo</span><span>Bearer · scope: <b id="scopeName">owner</b> · <span id="visible">10</span> of 10 tools</span></header>
+  <ol class="log" id="log" aria-live="polite"></ol>
+  <div class="chips" id="chips"></div>
+</section>
+<p class="hud hint mono">Drag to turn · click a tool to call it<br>A simplified, illustrative model. No Navoy code or data.</p>
+
+<script type="module">
+import * as THREE from 'three';
+
+// ---- Data: the same ten tools and three scopes as the demo on the Navoy case study. ----
+const GROUPS = ['Hotels', 'Flights', 'Activities', 'Itinerary'];
+const TOOLS = [
+  { name: 'search_hotels', group: 0, scopes: ['viewer', 'editor', 'owner'] },
+  { name: 'get_hotel_details', group: 0, scopes: ['viewer', 'editor', 'owner'] },
+  { name: 'search_flights', group: 1, scopes: ['viewer', 'editor', 'owner'] },
+  { name: 'search_activities', group: 2, scopes: ['viewer', 'editor', 'owner'] },
+  { name: 'get_activity_details', group: 2, scopes: ['viewer', 'editor', 'owner'] },
+  { name: 'create_itinerary', group: 3, scopes: ['owner'] },
+  { name: 'get_itinerary', group: 3, scopes: ['editor', 'owner'] },
+  { name: 'add_itinerary_item', group: 3, scopes: ['editor', 'owner'] },
+  { name: 'update_itinerary_item', group: 3, scopes: ['editor', 'owner'] },
+  { name: 'remove_itinerary_item', group: 3, scopes: ['editor', 'owner'] },
+];
+let scope = 'owner';
+const allowed = (tool) => tool.scopes.includes(scope);
+
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches || location.search.includes('still');
+const canvas = document.getElementById('stage');
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); }
+catch (e) {
+  canvas.remove();
+  document.body.insertAdjacentHTML('beforeend', '<p class="fallback">This experiment needs WebGL, which this browser has turned off.</p>');
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(css('--paper'));
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(css('--paper'), 12, 26);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
+scene.add(new THREE.HemisphereLight(0xffffff, css('--rule'), 2.2));
+const sun = new THREE.DirectionalLight(0xffffff, 2.4);
+sun.position.set(4, 7, 6);
+scene.add(sun);
+
+const rig = new THREE.Group(); // everything that turns together
+scene.add(rig);
+
+// ---- Materials (one colour system, taken from the site's tokens) ----
+const inkMat = () => new THREE.MeshStandardMaterial({ color: css('--ink'), roughness: 0.55, metalness: 0.05 });
+const markMat = new THREE.MeshStandardMaterial({ color: css('--mark'), roughness: 0.4, flatShading: true, emissive: css('--mark'), emissiveIntensity: 0.18 });
+const lineMat = new THREE.LineBasicMaterial({ color: css('--edge') });
+const tubeMat = new THREE.MeshBasicMaterial({ color: css('--rule') });
+const accent = css('--accent');
+
+// ---- Nodes ----
+const nodes = [];   // every clickable or hoverable mesh
+const labels = [];  // { el, target: Object3D, dy, tool? }
+const labelRoot = document.getElementById('labels');
+function label(text, target, side, radius, tool) {
+  const el = document.createElement('span');
+  el.textContent = text;
+  if (tool) el.className = 'tool';
+  labelRoot.append(el);
+  const item = { el, target, side, radius, tool };
+  labels.push(item);
+  return item;
+}
+
+const AGENT = new THREE.Vector3(0, 2.9, 0);
+const HUB = new THREE.Vector3(0, 0.55, 0);
+
+const agent = new THREE.Mesh(new THREE.SphereGeometry(0.34, 32, 24), inkMat());
+agent.position.copy(AGENT);
+agent.userData = { kind: 'agent', base: 1 };
+rig.add(agent); nodes.push(agent);
+label('AI agent', agent, 'right', 0.34);
+
+const hub = new THREE.Mesh(new THREE.IcosahedronGeometry(0.78, 1), markMat);
+hub.position.copy(HUB);
+hub.userData = { kind: 'hub', base: 1 };
+rig.add(hub); nodes.push(hub);
+label('MCP server', hub, 'right', 1.08);
+const cage = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.08, 1)), lineMat);
+hub.add(cage);
+const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 8, 96), new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0 }));
+ring.rotation.x = Math.PI / 2;
+ring.position.copy(HUB);
+rig.add(ring);
+
+const branches = GROUPS.map((name, i) => {
+  const a = (i / GROUPS.length) * Math.PI * 2 + Math.PI / 4;
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.3, 32, 24), inkMat());
+  mesh.position.set(Math.cos(a) * 3.1, -1.75, Math.sin(a) * 3.1);
+  mesh.userData = { kind: 'group', index: i, base: 1 };
+  rig.add(mesh); nodes.push(mesh);
+  label(name, mesh, 'below', 0.3);
+  return mesh;
+});
+
+// Each tool is a small crystal orbiting its group.
+const toolGeo = new THREE.OctahedronGeometry(0.15, 0);
+const sats = TOOLS.map((tool, i) => {
+  const siblings = TOOLS.filter((t) => t.group === tool.group);
+  const k = siblings.indexOf(tool);
+  const pivot = new THREE.Group();
+  pivot.rotation.set(0.5 - tool.group * 0.3, 0, 0.35 + k * 0.12);
+  branches[tool.group].add(pivot);
+  const mesh = new THREE.Mesh(toolGeo, new THREE.MeshStandardMaterial({ color: css('--ink'), roughness: 0.4, flatShading: true, transparent: true }));
+  mesh.userData = { kind: 'tool', index: i, base: 1, phase: (k / siblings.length) * Math.PI * 2, radius: 0.72 + (k % 2) * 0.16, speed: 0.55 + (i % 3) * 0.12, show: 1 };
+  pivot.add(mesh); nodes.push(mesh);
+  mesh.userData.label = label(tool.name, mesh, 'above', 0.15, true);
+  return mesh;
+});
+
+// ---- Edges and the signals that travel along them ----
+const curves = [new THREE.LineCurve3(AGENT, HUB)];
+branches.forEach((b) => {
+  const mid = HUB.clone().lerp(b.position, 0.5); mid.y += 0.9;
+  curves.push(new THREE.QuadraticBezierCurve3(HUB, mid, b.position));
+});
+const tubes = curves.map((c) => {
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(c, 40, 0.014, 6), tubeMat);
+  tube.geometry.setDrawRange(0, 0); // drawn in during the opening
+  rig.add(tube);
+  return tube;
+});
+const dotGeo = new THREE.SphereGeometry(0.055, 12, 10);
+const ambient = curves.map((curve, i) => {
+  const mesh = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0 }));
+  rig.add(mesh);
+  return { mesh, curve, t: (i * 0.27) % 1 };
+});
+const pulse = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 16), new THREE.MeshBasicMaterial({ color: accent }));
+pulse.visible = false;
+rig.add(pulse);
+
+// ---- Depth: a slow cloud of dust and three rings on the floor ----
+const dust = new THREE.BufferGeometry();
+const pts = new Float32Array(520 * 3);
+for (let i = 0; i < 520; i++) {
+  const r = 5 + Math.random() * 7, a = Math.random() * Math.PI * 2, y = (Math.random() - 0.5) * 11;
+  pts.set([Math.cos(a) * r, y, Math.sin(a) * r], i * 3);
+}
+dust.setAttribute('position', new THREE.BufferAttribute(pts, 3));
+const cloud = new THREE.Points(dust, new THREE.PointsMaterial({ color: css('--faint'), size: 0.045, transparent: true, opacity: 0.55 }));
+scene.add(cloud);
+[2.2, 3.1, 4.4].forEach((r) => {
+  const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(new THREE.Path().absarc(0, 0, r, 0, Math.PI * 2).getPoints(96)), new THREE.LineBasicMaterial({ color: css('--rule') }));
+  loop.rotation.x = Math.PI / 2; loop.position.y = -3.3;
+  rig.add(loop);
+});
+
+// ---- The opening: nodes pop in one after the other, as keyframed clips on one mixer ----
+const mixer = new THREE.AnimationMixer(rig);
+const popClip = new THREE.AnimationClip('pop', 0.6, [
+  new THREE.VectorKeyframeTrack('.scale', [0, 0.42, 0.6], [0.001, 0.001, 0.001, 1.14, 1.14, 1.14, 1, 1, 1], THREE.InterpolateSmooth),
+]);
+const order = [agent, hub, ...branches, ...sats];
+let opened = still, left = order.length;
+const done = [];
+function settle() {
+  while (done.length) {
+    const action = done.pop(), node = action.getRoot();
+    action.stop();
+    mixer.uncacheAction(popClip, node);
+    node.scale.setScalar(1);
+    if (--left === 0) opened = true;
+  }
+}
+if (still) {
+  tubes.forEach((t) => t.geometry.setDrawRange(0, Infinity));
+} else {
+  order.forEach((node, i) => {
+    node.scale.setScalar(0.001);
+    const action = mixer.clipAction(popClip, node);
+    action.setLoop(THREE.LoopOnce, 1);
+    action.clampWhenFinished = true;
+    action.startAt(mixer.time + 0.25 + i * 0.09).play();
+  });
+  // The mixer reports a finished clip while it is still looping over its actions,
+  // so the clean-up waits until that update is over (see settle()).
+  mixer.addEventListener('finished', (e) => done.push(e.action));
+}
+
+// ---- Calls ----
+const log = document.getElementById('log');
+function say(html) {
+  const li = document.createElement('li');
+  li.innerHTML = html;
+  log.append(li);
+  while (log.children.length > 4) log.firstChild.remove();
+}
+let call = null; // { tool, index, t, ok, logged }
+function fire(index) {
+  const tool = TOOLS[index];
+  call = { tool, index, t: 0, ok: allowed(tool), logged: false };
+  if (still) finish();
+}
+function finish() {
+  const { tool, ok, index } = call;
+  say(ok ? `tools/call <b>${tool.name}</b>() · <span class="ok">200 OK</span>` : `tools/call <b>${tool.name}</b>() · <span class="no">not visible to a ${scope} token</span>`);
+  if (ok) sats[index].userData.kick = 1;
+  call.logged = true;
+  if (still) call = null;
+}
+
+const chips = document.getElementById('chips');
+TOOLS.forEach((tool, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = tool.name;
+  b.addEventListener('click', () => { idle = 0; fire(i); });
+  chips.append(b);
+});
+function setScope(next) {
+  scope = next;
+  document.querySelectorAll('[data-scope]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scope === scope)));
+  const count = TOOLS.filter(allowed).length;
+  document.getElementById('scopeName').textContent = scope;
+  document.getElementById('visible').textContent = count;
+  TOOLS.forEach((tool, i) => {
+    const on = allowed(tool);
+    sats[i].userData.show = on ? 1 : 0;
+    sats[i].material.wireframe = !on;
+    chips.children[i].toggleAttribute('data-off', !on);
+  });
+  say(`tools/list · <span class="ok">${count} of 10 tools</span> visible to a ${scope} token`);
+}
+document.querySelectorAll('[data-scope]').forEach((b) => b.addEventListener('click', () => { idle = 0; setScope(b.dataset.scope); }));
+
+// ---- Pointer: drag to turn, hover to name a tool, click to call it ----
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2(9, 9);
+let hovered = null, dragging = false, moved = 0, lastX = 0, spin = 0.4, tilt = 0, idle = 0;
+canvas.addEventListener('pointerdown', (e) => { dragging = true; moved = 0; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); canvas.classList.add('grabbing'); });
+canvas.addEventListener('pointermove', (e) => {
+  mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  if (dragging) { const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx); spin += dx * 0.006; idle = 0; }
+});
+canvas.addEventListener('pointerup', () => {
+  dragging = false; canvas.classList.remove('grabbing');
+  if (moved < 6 && hovered) {
+    idle = 0;
+    const d = hovered.userData;
+    if (d.kind === 'tool') fire(d.index);
+    else if (d.kind === 'group') { const own = TOOLS.map((t, i) => (t.group === d.index ? i : -1)).filter((i) => i >= 0); fire(own[Math.floor(Math.random() * own.length)]); }
+    else fire(Math.floor(Math.random() * TOOLS.length));
+  }
+});
+canvas.addEventListener('pointerleave', () => mouse.set(9, 9));
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  // Stand further back on narrow screens so the whole model fits.
+  const wide = w > 760;
+  const z = wide ? 15.5 : Math.max(15.5, 9.4 / Math.tan((camera.fov * Math.PI) / 360) / camera.aspect * 0.5);
+  camera.position.set(0, 1.1, z);
+  // Wide screens: the model sits to the right of the text. Narrow ones: above the panel.
+  camera.lookAt(wide ? -2.6 : 0, wide ? -0.2 : -z * 0.055, 0);
+  scene.fog.near = z + 3; scene.fog.far = z + 15;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+// ---- The frame ----
+const timer = new THREE.Timer();
+timer.connect(document);
+const v = new THREE.Vector3();
+let drawn = 0;
+function frame() {
+  timer.update();
+  const dt = Math.min(timer.getDelta(), 0.05), now = timer.getElapsed();
+  mixer.update(dt);
+  settle();
+
+  if (!still) {
+    idle += dt;
+    if (!dragging) spin += dt * 0.07;
+    tilt = THREE.MathUtils.damp(tilt, mouse.x > 5 ? 0 : mouse.y * 0.12, 3, dt);
+    cloud.rotation.y = now * 0.012;
+    cage.rotation.y = now * 0.25; cage.rotation.x = now * 0.13;
+    hub.rotation.y = -now * 0.1;
+    // Edges draw themselves in during the opening.
+    if (drawn < 1) { drawn = Math.min(1, drawn + dt * 0.9); tubes.forEach((t) => t.geometry.setDrawRange(0, Math.floor(t.geometry.index.count * drawn / 3) * 3)); }
+    // Quiet background traffic.
+    ambient.forEach((s) => {
+      s.t = (s.t + dt * 0.22) % 1;
+      s.curve.getPointAt(s.t, s.mesh.position);
+      s.mesh.material.opacity = opened ? Math.sin(s.t * Math.PI) * 0.75 : 0;
+    });
+    // A visitor who only watches still sees calls happen.
+    if (opened && !call && idle > 3.2) { idle = 0.8; fire(Math.floor(Math.random() * TOOLS.length)); }
+  }
+  rig.rotation.y = THREE.MathUtils.damp(rig.rotation.y, spin, 6, dt);
+  rig.rotation.x = THREE.MathUtils.damp(rig.rotation.x, tilt, 4, dt);
+
+  // One call: agent to server, then (if the token allows it) server to the tool's group.
+  if (call && !still) {
+    call.t += dt;
+    const t = call.t, leg = curves[call.tool.group + 1];
+    pulse.visible = true;
+    if (t < 0.55) curves[0].getPointAt(t / 0.55, pulse.position);
+    else if (call.ok && t < 1.2) leg.getPointAt((t - 0.55) / 0.65, pulse.position);
+    else pulse.visible = false;
+    const k = THREE.MathUtils.clamp((t - 0.5) / 0.7, 0, 1); // the server answers with a ring
+    ring.scale.setScalar(1 + k * 1.6); ring.material.opacity = t > 0.5 ? (1 - k) * 0.7 : 0;
+    if (!call.logged && t >= (call.ok ? 1.2 : 0.75)) finish();
+    if (t > 1.9) { call = null; pulse.visible = false; }
+  }
+
+  // Tools orbit, react to the pointer, and fade when the token cannot see them.
+  ray.setFromCamera(mouse, camera);
+  const hit = opened ? ray.intersectObjects(nodes, false)[0]?.object ?? null : null;
+  hovered = hit;
+  canvas.classList.toggle('pointing', !!hit && !dragging);
+  sats.forEach((s) => {
+    const d = s.userData;
+    const a = d.phase + (still ? 0 : now * d.speed);
+    s.position.set(Math.cos(a) * d.radius, 0, Math.sin(a) * d.radius);
+    if (!still) { s.rotation.x = now * 0.9; s.rotation.y = now * 0.6; }
+    d.kick = THREE.MathUtils.damp(d.kick ?? 0, 0, 3, dt);
+    s.material.opacity = THREE.MathUtils.damp(s.material.opacity, d.show ? 1 : 0.28, 6, dt);
+    s.material.emissive.set(d.kick > 0.05 ? accent : 0x000000);
+    s.material.emissiveIntensity = d.kick;
+    d.goal = (d.show ? 1 : 0.7) * (s === hit ? 1.6 : 1) + d.kick * 1.3;
+  });
+  nodes.forEach((n) => {
+    if (!opened) return;
+    const goal = n.userData.goal ?? (n === hit ? 1.14 : 1);
+    n.scale.setScalar(THREE.MathUtils.damp(n.scale.x, goal, 9, dt));
+  });
+
+  renderer.render(scene, camera);
+
+  // Text labels are HTML, placed over their 3D point, so they stay sharp.
+  labels.forEach((l) => {
+    const show = opened && (!l.tool || l.target === hit || l.target.userData.kick > 0.25);
+    l.el.classList.toggle('on', show);
+    if (!show) return;
+    l.target.getWorldPosition(v);
+    const size = (l.radius * innerHeight) / (2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.distanceTo(v)); // sphere radius in pixels
+    v.project(camera);
+    const x = (v.x * 0.5 + 0.5) * innerWidth, y = (-v.y * 0.5 + 0.5) * innerHeight;
+    l.el.style.transform = l.side === 'right' ? `translate(${x + size + 12}px, ${y}px) translate(0, -50%)`
+      : `translate(${x}px, ${y + (l.side === 'below' ? size + 16 : -size - 18)}px) translate(-50%, -50%)`;
+  });
+}
+renderer.setAnimationLoop(frame);
+// Nothing runs while the tab is hidden.
+document.addEventListener('visibilitychange', () => renderer.setAnimationLoop(document.hidden ? null : frame));
+
+say('initialize · <span class="ok">200 OK</span>');
+setScope('owner');
+window.__lab = { fire, setScope }; // handy for checks from the console
+</script>
+</body>
+</html>

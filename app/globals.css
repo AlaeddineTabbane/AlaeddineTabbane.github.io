@@ -1,0 +1,344 @@
+@import "tailwindcss";
+@import "./palettes.css";
+
+/* `dark:` follows the theme chosen on <html data-theme>, not only the system setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-faint: var(--faint);
+  --color-rule: var(--rule);
+  --color-edge: var(--edge);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-ok: var(--ok);
+  --color-mark: var(--mark);
+  --color-on-mark: var(--on-mark);
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Light theme: warm paper, near-black ink, a green for links and a lime highlighter. */
+:root {
+  color-scheme: light;
+  /* Motion curves, named once. Not --ease-*: Tailwind owns those names. */
+  --m-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --m-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --m-inout: cubic-bezier(0.6, 0, 0.2, 1);
+  --paper: #f3efe6;
+  --surface: #fbf9f4;
+  --ink: #1b1a17;
+  --soft: #4d493f;
+  --faint: #6b665b;
+  --rule: #cfc8b8;
+  --edge: #8a8477;
+  --shade: 27 26 23;
+  --accent: #0b6e4d;
+  --on-accent: #ffffff;
+  --ok: #0b6e4d;
+  --mark: #c8f560;
+  --on-mark: #1b1a17;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #121210;
+  --surface: #1c1c19;
+  --ink: #f1ede3;
+  --soft: #bdb8ab;
+  --faint: #938e82;
+  --rule: #35342f;
+  --edge: #6b685f;
+  --shade: 0 0 0;
+  --accent: #7fe0b4;
+  --on-accent: #0c1a14;
+  --ok: #7fe0b4;
+  --mark: #c8f560;
+  --on-mark: #1b1a17;
+}
+
+/* Without JavaScript no theme is set, so follow the system setting. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --paper: #121210;
+    --surface: #1c1c19;
+    --ink: #f1ede3;
+    --soft: #bdb8ab;
+    --faint: #938e82;
+    --rule: #35342f;
+  --edge: #6b685f;
+  --shade: 0 0 0;
+    --accent: #7fe0b4;
+    --on-accent: #0c1a14;
+    --ok: #7fe0b4;
+    --mark: #c8f560;
+    --on-mark: #1b1a17;
+  }
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body { overflow-x: clip; }
+
+::selection { background: var(--mark); color: var(--on-mark); }
+
+/* Headlines: the heaviest weight of the text family, set tight. */
+.font-display { font-weight: 800; letter-spacing: -0.03em; }
+
+/* One visible focus style for keyboard users, everywhere. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+}
+.skip-link:focus { top: 1rem; }
+
+/* Mobile menu is a native <dialog>: the browser handles focus and Escape. */
+dialog.menu { margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(20rem, 85vw); max-width: none; }
+dialog.menu::backdrop { background: rgb(0 0 0 / 0.55); }
+
+/*
+ * Motion. Every section opens like a chat: the question pops in, the tool call
+ * "thinks" for a moment, then the answer appears. Rows then arrive one by one.
+ * Nothing is hidden unless <html data-motion> is set, which only happens when
+ * scripts run and the visitor has not asked for reduced motion.
+ */
+@keyframes m-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes m-pop { from { opacity: 0; transform: translateY(12px) scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes m-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes m-out { to { opacity: 0; visibility: hidden; } }
+@keyframes m-blink { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
+@keyframes m-ok { from { background-color: var(--rule); } to { background-color: var(--ok); } }
+@keyframes m-sweep { from { background-size: 0% 100%; color: var(--ink); } to { background-size: 100% 100%; color: var(--on-mark); } }
+@keyframes m-draw { to { stroke-dashoffset: 0; } }
+@keyframes m-node { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+/* The tool call's result and its "thinking" dots share one spot. */
+.tc-slot { display: inline-grid; }
+.tc-slot > * { grid-area: 1 / 1; }
+.tc-dots { display: none; align-items: center; gap: 3px; }
+.tc-dots i { width: 4px; height: 4px; border-radius: 9999px; background: var(--faint); animation: m-blink 1s infinite; }
+.tc-dots i:nth-child(2) { animation-delay: 0.15s; }
+.tc-dots i:nth-child(3) { animation-delay: 0.3s; }
+
+/* The highlighter: a lime background that can be swept in from the left. */
+.mark-sweep { background: linear-gradient(var(--mark), var(--mark)) no-repeat left / 100% 100%; color: var(--on-mark); }
+
+/* A lime underline that grows under a title when its row is hovered or focused. */
+.u-mark { background: linear-gradient(var(--mark), var(--mark)) no-repeat left 92% / 0% 0.32em; transition: background-size 0.3s ease-out; }
+.group:focus-visible .u-mark, .group:focus-within .u-mark { background-size: 100% 0.32em; }
+@media (hover: hover) and (pointer: fine) { .group:hover .u-mark { background-size: 100% 0.32em; } }
+/* A touch screen has no hover, so the underline is always there. */
+@media (hover: none) { .u-mark { background-size: 100% 0.32em; } }
+
+/* Titles break into even lines; paragraphs avoid a lonely last word. */
+h1, h2, h3 { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+
+/*
+ * Simple 3D pieces, made with the browser's own 3D (no library).
+ * Loops rest while off screen (data-paused) and are removed for reduced motion.
+ */
+/* Floating button: the link stays still; the pill inside hovers above a shadow that breathes with it. */
+@keyframes f-bob { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+@keyframes f-shade { from { transform: scale(1); opacity: 0.3; } to { transform: scale(0.84); opacity: 0.16; } }
+.float-btn { position: relative; display: inline-flex; border-radius: 9999px; }
+.float-btn > .face { width: 100%; animation: f-bob 2.6s ease-in-out infinite alternate; }
+.float-btn::after { content: ''; position: absolute; left: 14%; right: 14%; bottom: -16px; height: 12px; border-radius: 50%; background: rgb(var(--shade)); filter: blur(9px); pointer-events: none; animation: f-shade 2.6s ease-in-out infinite alternate; }
+.float-btn:active > .face, .float-btn:active::after, .float-btn[data-paused] > .face, .float-btn[data-paused]::after { animation-play-state: paused; }
+
+/* Tilting box: it leans toward the mouse, and its parts lift to different depths while it does. */
+.tilt { perspective: 1100px; }
+.tilt-card { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform 0.5s var(--m-out); }
+.tilt-card[data-live] { transition: transform 0.08s linear; }
+.tilt-card :is(.z2, .z3) { transition: transform 0.4s var(--m-out); }
+.tilt-card[data-live] .z2 { transform: translateZ(26px); }
+.tilt-card[data-live] .z3 { transform: translateZ(44px); }
+
+/* Floating box: a card that drifts in space, with one small piece at another depth. It holds still under the pointer. */
+@keyframes f-drift { from { transform: translateY(0) rotateX(5deg) rotateY(-6deg); } to { transform: translateY(-10px) rotateX(2deg) rotateY(-2deg); } }
+@keyframes f-bit { from { transform: translate3d(0, 0, 50px); } to { transform: translate3d(0, -12px, 50px); } }
+.float-stage { perspective: 900px; }
+.float-box { position: relative; transform-style: preserve-3d; animation: f-drift 4.2s ease-in-out infinite alternate; }
+.float-stage:nth-child(even) .float-box { animation-delay: -2.1s; }
+.float-bit { position: absolute; pointer-events: none; animation: f-bit 3.1s ease-in-out infinite alternate; }
+.float-bit-square { left: -24px; top: -28px; width: 42px; height: 42px; border-radius: 12px; background: var(--mark); box-shadow: 8px 14px 18px -8px rgb(var(--shade) / 0.45); }
+.float-bit-dot { right: -12px; bottom: -12px; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); animation-delay: -1.2s; }
+.float-stage:is(:hover, :focus-within, [data-paused]) :is(.float-box, .float-bit) { animation-play-state: paused; }
+
+/* Flip box: the front shows the number, the back says what stands behind it. */
+.flip-card { display: block; width: 100%; height: 100%; text-align: left; perspective: 900px; border-radius: 1.5rem; }
+.flip-inner { display: grid; height: 100%; transform-style: preserve-3d; transition: transform 0.5s var(--m-out); }
+.flip-card[aria-pressed='true'] .flip-inner { transform: rotateY(180deg); }
+.flip-side { grid-area: 1 / 1; display: flex; flex-direction: column; min-height: 11.5rem; padding: 1.25rem; border-radius: 1.5rem; backface-visibility: hidden; box-shadow: 16px 28px 36px -22px rgb(var(--shade) / 0.45); }
+.flip-back { transform: rotateY(180deg); background: var(--mark); color: var(--on-mark); }
+
+/* The home page graph in 3D: angled, hovering over its shadow, turning toward the mouse. */
+@keyframes g3d-drift { from { transform: translateY(4px) rotateX(12deg) rotateY(-16deg); } to { transform: translateY(-10px) rotateX(6deg) rotateY(-6deg); } }
+.g3d { position: relative; perspective: 800px; }
+.g3d::after { content: ''; position: absolute; left: 24%; right: 24%; bottom: -10px; height: 14px; border-radius: 50%; background: rgb(var(--shade)); opacity: 0.3; filter: blur(12px); pointer-events: none; }
+.g3d-tilt { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform 0.6s var(--m-out); }
+.g3d-tilt[data-live] { transition: transform 0.1s linear; }
+.g3d-float { transform: rotateX(10deg) rotateY(-14deg); animation: g3d-drift 5s ease-in-out infinite alternate; filter: drop-shadow(10px 18px 12px rgb(var(--shade) / 0.25)); }
+.g3d[data-paused] .g3d-float { animation-play-state: paused; }
+/* The real 3D model sits over the drawing and replaces it once it has drawn its first frame. */
+.g3d-stage { position: absolute; inset: -30% -20% -26%; opacity: 0; pointer-events: none; transition: opacity 0.6s ease-out; touch-action: pan-y; }
+.g3d-live .g3d-stage { opacity: 1; pointer-events: auto; cursor: grab; }
+.g3d-live .g3d-stage:active { cursor: grabbing; }
+.g3d-live .g3d-tilt { visibility: hidden; }
+.g3d-live :is(.g3d-float, .lg-signal, .lg-ring) { animation: none; }
+.g3d-label { position: absolute; left: 0; top: 0; font-family: var(--font-mono), ui-monospace, monospace; font-size: 12px; line-height: 1; white-space: nowrap; color: var(--faint); pointer-events: none; will-change: transform; }
+
+/* Each new page fades in. */
+.page-enter { animation: m-in 0.35s ease-out both; }
+
+/* Reading progress: a thin bar across the top that fills as the page scrolls. */
+.scroll-progress {
+  position: fixed; inset: 0 0 auto 0; z-index: 60; height: 3px;
+  background: var(--accent);
+  transform: scaleX(0); transform-origin: left;
+}
+
+
+html[data-motion] [data-seq]:not([data-seen]) :is(.seq-ask, .seq-call, .seq-body, .tc-note) { opacity: 0; }
+html[data-motion] [data-seq]:not([data-seen]) .mark-sweep { background-size: 0% 100%; color: var(--ink); }
+html[data-motion] [data-seq] .tc-dots { display: inline-flex; }
+html[data-motion] [data-seq][data-seen] .seq-ask { transform-origin: bottom right; animation: m-pop 0.45s var(--m-out) both; }
+html[data-motion] [data-seq][data-seen] .seq-call { animation: m-up 0.35s 0.1s ease-out both; }
+html[data-motion] [data-seq][data-seen] .tc-dots { animation: m-out 0.15s 0.4s both; }
+html[data-motion] [data-seq][data-seen] .tc-note { animation: m-in 0.25s 0.45s both; }
+html[data-motion] [data-seq][data-seen] .tc-dot { animation: m-ok 0.3s 0.45s both; }
+html[data-motion] [data-seq][data-seen] .seq-body { animation: m-up 0.5s calc(0.45s + var(--i, 0) * 70ms) var(--m-soft) both; }
+html[data-motion] [data-seq][data-seen] .mark-sweep { animation: m-sweep 0.7s 0.9s var(--m-inout) both; }
+
+html[data-motion] .reveal:not([data-seen]) { opacity: 0; }
+html[data-motion] .reveal[data-seen] { animation: m-up 0.5s var(--d, 0ms) var(--m-soft) both; }
+
+/*
+ * The graph is the page's skeleton. One vertical line (the spine) runs down the
+ * left. Section titles are nodes on it, rows are leaves, and text grows out of
+ * the line from left to right. As the page scrolls, the line fills with colour.
+ */
+.graph { --gx: 1.75rem; position: relative; padding-left: var(--gx); }
+@media (min-width: 640px) { .graph { --gx: 2.75rem; } }
+.spine { position: absolute; left: -1px; top: -4rem; bottom: -4rem; width: 2px; border-radius: 2px; background: var(--rule); }
+.graph-start > .spine { top: 0.75rem; }
+main > section:last-of-type .spine { bottom: 0; }
+.spine::after { content: ''; position: absolute; inset: 0; border-radius: 2px; background: var(--accent); transform: scaleY(0); transform-origin: top; }
+@keyframes g-fill { to { transform: scaleY(1); } }
+@supports (animation-timeline: view()) {
+  html[data-motion] .spine::after { animation: g-fill linear both; animation-timeline: view(); animation-range: cover 6% cover 60%; }
+}
+
+/* A node on the spine and the branch from it to a title. */
+.g-node, .g-edge { position: absolute; top: var(--ny, 1.1rem); }
+@media (min-width: 640px) { .g-node, .g-edge { top: var(--ny, 1.5rem); } }
+.g-big { --ny: 1.45rem; }
+@media (min-width: 640px) { .g-big { --ny: 1.85rem; } }
+.g-node { left: calc(-1 * var(--gx)); z-index: 1; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 9999px; background: var(--mark); box-shadow: 0 0 0 4px var(--paper), 0 0 0 5.5px var(--accent); }
+.g-edge { left: calc(-1 * var(--gx) + 12px); width: calc(var(--gx) - 20px); height: 2px; margin-top: -1px; background: var(--accent); transform-origin: left; }
+
+/* Rows are leaves: a small ring on the spine and a thin branch to the row.
+   --ly is the height of the line the ring points at; taller rows set their own. */
+.graph :is(li, article, div.border-b).reveal { position: relative; }
+.graph :is(li, article, div.border-b).reveal::before { content: ''; position: absolute; left: calc(-1 * var(--gx)); top: var(--ly, 2.2rem); width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 9999px; border: 2px solid var(--accent); background: var(--paper); }
+.graph :is(li, article, div.border-b).reveal::after { content: ''; position: absolute; left: calc(-1 * var(--gx) + 8px); top: var(--ly, 2.2rem); width: calc(var(--gx) - 16px); height: 1px; background: var(--rule); }
+
+/* Text grows out of the spine, left to right. The clip leaves room on the left for the leaf ring. */
+@keyframes m-grow {
+  from { opacity: 0; clip-path: inset(-20% 100% -20% -5rem); transform: translateX(-14px); }
+  to { opacity: 1; clip-path: inset(-20% -5% -20% -5rem); transform: none; }
+}
+@keyframes g-edge { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+html[data-motion] .reveal[data-seen] { animation-name: m-grow; animation-duration: 0.65s; }
+html[data-motion] [data-seq][data-seen] .seq-body.g-in { animation-name: m-grow; animation-duration: 0.65s; }
+html[data-motion] [data-seq]:not([data-seen]) :is(.g-node, .g-edge) { opacity: 0; }
+html[data-motion] [data-seq][data-seen] .g-node { animation: m-node 0.45s 0.3s var(--m-out) both; }
+html[data-motion] [data-seq][data-seen] .g-edge { animation: g-edge 0.3s 0.45s ease-out both; }
+
+/* A block with no question bubble has nothing to wait for: its title, point and branch arrive at once. */
+html[data-motion] [data-seq][data-quick][data-seen] .seq-body { animation-delay: calc(var(--i, 0) * 70ms); animation-duration: 0.45s; }
+html[data-motion] [data-seq][data-quick][data-seen] .g-node { animation-delay: 0s; }
+html[data-motion] [data-seq][data-quick][data-seen] .g-edge { animation-delay: 0.15s; }
+
+/* The living graph: signals travel from the agent, through the server, to its tools. */
+@keyframes lg-go { from { offset-distance: 0%; opacity: 0; } 8%, 86% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+@keyframes lg-ring { from { transform: scale(1); opacity: 0.55; } to { transform: scale(1.9); opacity: 0; } }
+.lg-signal { display: none; offset-rotate: 0deg; }
+.lg-ring { display: none; transform-box: fill-box; transform-origin: center; }
+html[data-motion] .lg-signal { display: block; animation: lg-go 3.3s linear infinite both; }
+html[data-motion] .lg-ring { display: block; animation: lg-ring 2.2s ease-out infinite; }
+/* The loops rest while the graph is off screen. */
+[data-paused] :is(.lg-signal, .lg-ring) { animation-play-state: paused; }
+
+/* The logo draws itself once, when the site first loads. */
+html[data-motion] .logo-line { stroke-dasharray: 40; stroke-dashoffset: 40; animation: m-draw 0.45s 0.35s ease-out forwards; }
+html[data-motion] .logo-node { transform-box: fill-box; transform-origin: center; animation: m-node 0.4s var(--m-out) both; }
+html[data-motion] .logo-node:nth-of-type(2) { animation-delay: 0.7s; }
+html[data-motion] .logo-node:nth-of-type(3) { animation-delay: 0.8s; }
+
+/*
+ * Animated icons. A moving part (.m) carries its own target in --to. It plays when the
+ * link, button or .ai-host row around the icon is hovered or focused. Strokes use
+ * currentColor, so each theme colours them. Mouse only: touch fires false hovers.
+ */
+.ai { flex-shrink: 0; overflow: visible; }
+.ai .m, .ai.m { transform-box: fill-box; transform-origin: var(--o, center); transition: transform var(--t, 260ms) var(--m-out) var(--d, 0ms); }
+.ai-trace { stroke-dasharray: 1; }
+.ai-in { display: inline-flex; transition: opacity 0.3s ease-out 0.15s, transform 0.45s var(--m-out) 0.15s; }
+@media (hover: hover) and (pointer: fine) {
+  html[data-motion] :is(a, button, .ai-host):hover :is(.ai .m, .ai.m) { transform: var(--to); }
+  html[data-motion] :is(a, button, .ai-host):hover .ai-drop { animation: ai-drop 0.5s var(--m-out); }
+  html[data-motion] :is(a, button, .ai-host):hover .ai-trace { animation: ai-draw 0.7s ease-out var(--d, 0ms) backwards; }
+}
+html[data-motion] :is(a, button):focus-visible :is(.ai .m, .ai.m) { transform: var(--to); }
+html[data-motion] .ai-draw { stroke-dasharray: 1; animation: ai-draw 0.32s ease-out both; }
+html[data-motion] [data-switched] .ai-turn { animation: ai-turn 0.4s var(--m-out) both; }
+html[data-motion] .reveal:not([data-seen]) .ai-in { opacity: 0; transform: scale(0.9); }
+/* The theme list grows from its button; the demo answer fades when it changes. */
+html[data-motion] .pop-in { transform-origin: bottom right; transition: opacity 0.15s ease-out, transform 0.18s var(--m-out); }
+@starting-style { html[data-motion] .pop-in { opacity: 0; transform: scale(0.95); } }
+html[data-motion] .swap-in { animation: m-in 0.2s ease-out both; }
+/* Each icon also plays its movement once when it scrolls into view: Motion.tsx sets data-play for a moment. */
+@keyframes ai-play { 0%, 100% { transform: none; } 45% { transform: var(--to); } }
+html[data-motion] .ai[data-play] .m, html[data-motion] .ai.m[data-play] { animation: ai-play 0.9s var(--m-out) calc(0.6s + var(--d, 0ms)) 1 backwards; }
+html[data-motion] .ai[data-play] .ai-drop { animation: ai-drop 0.5s var(--m-out) 0.6s; }
+html[data-motion] .ai[data-play] .ai-trace { animation: ai-draw 0.7s ease-out calc(0.6s + var(--d, 0ms)) backwards; }
+@keyframes ai-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ai-drop { 0% { transform: translateY(0); opacity: 1; } 45% { transform: translateY(5px); opacity: 0; } 46% { transform: translateY(-5px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+@keyframes ai-turn { from { transform: rotate(-90deg) scale(0.9); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  /*
+   * Less motion, not none. Nothing moves, grows or loops: entrances are already off
+   * (the inline script never sets data-motion here), and any other animation is
+   * removed. What stays is feedback that does not travel: colour changes on hover
+   * and focus, and a short fade between pages.
+   */
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; }
+  .page-enter { animation: m-in 0.2s ease-out both !important; }
+  .u-mark { transition: none; }
+  .flip-inner, .tilt-card, .g3d-tilt, .ai .m, .ai.m, .ai-in { transition: none; }
+}
+
+@media print {
+  header, footer, .no-print { display: none !important; }
+  body { background: #fff; color: #000; }
+}

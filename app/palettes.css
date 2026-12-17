@@ -1,0 +1,47 @@
+/* Themes: colours (light and dark, checked for contrast) plus a skin of shapes, shadows and backgrounds. Generated. */
+
+/* Bauhaus */
+html[data-palette="bauhaus"] { --paper: #f3ede1; --surface: #faf7f2; --ink: #121212; --soft: #514f4c; --faint: #6d6a65; --rule: #cbc6bc; --edge: #8a8680; --shade: 18 18 18; --accent: #1040c0; --on-accent: #ffffff; --ok: #1040c0; --mark: #f0c020; --on-mark: #121212; }
+html[data-palette="bauhaus"][data-theme="dark"] { --paper: #151515; --surface: #252423; --ink: #f3ede1; --soft: #b5b1a8; --faint: #918d87; --rule: #3d3c3a; --edge: #74716c; --shade: 0 0 0; --accent: #8aa4ff; --on-accent: #121212; --ok: #8aa4ff; --mark: #f0c020; --on-mark: #151515; }
+html[data-palette="bauhaus"] body { background-image: radial-gradient(rgb(var(--shade) / 0.16) 1.2px, transparent 1.6px); background-size: 22px 22px; }
+html[data-palette="bauhaus"][data-theme="dark"] body { background-image: radial-gradient(rgb(243 237 225 / 0.1) 1.2px, transparent 1.6px); }
+html[data-palette="bauhaus"] [class*="rounded-2xl"], html[data-palette="bauhaus"] [class*="rounded-xl"], html[data-palette="bauhaus"] [class*="rounded-["] { border-radius: 0 !important; }
+html[data-palette="bauhaus"] .bg-surface { border: 2px solid var(--ink) !important; box-shadow: 5px 5px 0 var(--ink); }
+html[data-palette="bauhaus"] .bg-ink[class*="rounded-full"] { background-color: #d02020 !important; color: #fff !important; box-shadow: 4px 4px 0 var(--ink); }
+html[data-palette="bauhaus"] .bg-ink[class*="rounded-full"]:hover { background-color: var(--mark) !important; color: var(--on-mark) !important; }
+html[data-palette="bauhaus"] .bg-ink[class*="rounded-full"]:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+html[data-palette="bauhaus"] .flip-side { border: 2px solid var(--ink); box-shadow: 7px 7px 0 var(--ink); }
+html[data-palette="bauhaus"] .flip-back { background: #1040c0; color: #fff; }
+
+/* Newspaper */
+html[data-palette="news"] { --paper: #f7f4ec; --surface: #fbfaf6; --ink: #141414; --soft: #53524f; --faint: #6d6d69; --rule: #ceccc5; --edge: #8a8884; --shade: 20 20 20; --accent: #a3120f; --on-accent: #ffffff; --ok: #a3120f; --mark: #ffe680; --on-mark: #141414; }
+html[data-palette="news"][data-theme="dark"] { --paper: #131313; --surface: #232222; --ink: #f3efe4; --soft: #b4b1a9; --faint: #8d8b86; --rule: #3b3b39; --edge: #6f6e69; --shade: 0 0 0; --accent: #ff8a7a; --on-accent: #141414; --ok: #ff8a7a; --mark: #ffe680; --on-mark: #131313; }
+html[data-palette="news"] .font-display { font-family: Georgia, 'Times New Roman', serif !important; letter-spacing: -0.02em; }
+html[data-palette="news"] :is(h1, h2).font-display { font-weight: 700; font-style: italic; }
+html[data-palette="news"] [class*="rounded"] { border-radius: 0 !important; }
+html[data-palette="news"] .border-rule { border-color: var(--ink) !important; }
+html[data-palette="news"] .border-t.border-rule { border-top: 3px double var(--ink) !important; }
+html[data-palette="news"] .bg-surface { border: 1px solid var(--ink) !important; }
+html[data-palette="news"] .mark-sweep { background-image: linear-gradient(transparent 62%, var(--mark) 62%); color: var(--ink); }
+html[data-palette="news"] body { background-image: linear-gradient(90deg, rgb(var(--shade) / 0.05) 1px, transparent 1px); background-size: 25% 100%; }
+
+/* Frost */
+html[data-palette="frost"] { --paper: #e3eef6; --surface: #f2f7fb; --ink: #0d2233; --soft: #3d505f; --faint: #5b6c7a; --rule: #bcc9d3; --edge: #768693; --shade: 13 34 51; --accent: #0068a3; --on-accent: #ffffff; --ok: #0068a3; --mark: #b5e6ff; --on-mark: #0d2233; }
+html[data-palette="frost"][data-theme="dark"] { --paper: #06121c; --surface: #16222c; --ink: #e6f3fb; --soft: #a7b4bd; --faint: #7e8b94; --rule: #2e3b44; --edge: #626f78; --shade: 0 0 0; --accent: #7fd0ff; --on-accent: #0d2233; --ok: #7fd0ff; --mark: #9fdcff; --on-mark: #06121c; }
+html[data-palette="frost"]:not([data-theme="dark"]) body { background-image: radial-gradient(50rem 30rem at 10% -10%, #ffffff, transparent 60%), radial-gradient(46rem 34rem at 100% 40%, rgb(160 214 255 / 0.7), transparent 62%), linear-gradient(180deg, #e3eef6, #f4fbff); background-attachment: fixed; }
+html[data-palette="frost"][data-theme="dark"] body { background-image: radial-gradient(46rem 34rem at 100% 0%, rgb(60 150 220 / 0.3), transparent 62%), linear-gradient(180deg, #06121c, #0b2030); background-attachment: fixed; }
+html[data-palette="frost"] .bg-surface { background-color: rgb(255 255 255 / 0.42) !important; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border: 1px solid rgb(255 255 255 / 0.8) !important; box-shadow: 0 18px 40px -24px rgb(13 34 51 / 0.45); }
+html[data-palette="frost"][data-theme="dark"] .bg-surface { background-color: rgb(255 255 255 / 0.06) !important; border-color: rgb(255 255 255 / 0.18) !important; }
+html[data-palette="frost"] :is(h1, h2).font-display { font-weight: 300; letter-spacing: -0.045em; }
+html[data-palette="frost"] .mark-sweep { border-radius: 999px !important; }
+
+/* Gold Noir */
+html[data-palette="noir"] { --paper: #f8f3e6; --surface: #fcfaf4; --ink: #1c1710; --soft: #565148; --faint: #716c62; --rule: #d0cbbf; --edge: #8e897f; --shade: 28 23 16; --accent: #7d5f0e; --on-accent: #ffffff; --ok: #7d5f0e; --mark: #e8cf7a; --on-mark: #1c1710; }
+html[data-palette="noir"][data-theme="dark"] { --paper: #0b0b0c; --surface: #1b1a1a; --ink: #f0e6d0; --soft: #b0a999; --faint: #898378; --rule: #34322f; --edge: #6d6960; --shade: 0 0 0; --accent: #d9b84a; --on-accent: #1c1710; --ok: #d9b84a; --mark: #d4af37; --on-mark: #0b0b0c; }
+html[data-palette="noir"] .font-display { font-family: Georgia, 'Times New Roman', serif !important; font-weight: 400; letter-spacing: -0.01em; }
+html[data-palette="noir"] .mark-sweep { background-image: linear-gradient(100deg, #b8892b, #f2dc8d 45%, #c79a2e); color: #17120a; border-radius: 2px !important; }
+html[data-palette="noir"] [class*="rounded-2xl"], html[data-palette="noir"] [class*="rounded-xl"], html[data-palette="noir"] [class*="rounded-["] { border-radius: 2px !important; }
+html[data-palette="noir"] .bg-surface { border: 1px solid var(--accent) !important; }
+html[data-palette="noir"][data-theme="dark"] body { background-image: radial-gradient(60rem 30rem at 50% -20%, rgb(212 175 55 / 0.16), transparent 65%); background-attachment: fixed; }
+html[data-palette="noir"] .bg-ink[class*="rounded-full"] { background-image: linear-gradient(100deg, #b8892b, #f2dc8d 45%, #c79a2e); color: #17120a; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.8rem; }
+html[data-palette="noir"] .border-rule { border-color: color-mix(in srgb, var(--accent) 45%, transparent) !important; }
