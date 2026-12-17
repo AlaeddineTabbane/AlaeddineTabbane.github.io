@@ -60,7 +60,7 @@ export const fr: Dictionary = {
         tagline: 'Un agent de voyage IA, et le serveur MCP qu’appellent ses agents',
         outcome: '10 outils MCP typés en production, derrière trois niveaux d’accès.',
         year: '2024 — aujourd’hui',
-        role: 'Tech Lead',
+        role: 'Cofondateur & Tech Lead',
         stack: ['Next.js', 'NestJS', 'TypeScript', 'MCP', 'JSON-RPC 2.0', 'PostgreSQL', 'MongoDB', 'Redis', 'Stripe', 'Capacitor', 'Zod', 'OpenAPI'],
         links: [{ label: 'navoy.io', href: 'https://navoy.io/' }],
         summary: 'Une plateforme de voyage IA qui transforme quelques préférences en un itinéraire jour par jour et réserve hôtels et transferts au même endroit. J’en ai piloté l’ingénierie et j’ai écrit le serveur MCP qui donne à ses agents IA un accès typé et limité par portée à la recherche d’hôtels, de vols et d’activités.',
@@ -149,7 +149,7 @@ export const fr: Dictionary = {
     enterprise: [
       { name: 'BeExpert — LMS d’entreprise (Alight)', desc: 'Tech lead front-end sur la plateforme d’apprentissage d’Alight, un LMS collaboratif, moderne et intelligent.', stack: ['React', 'TypeScript', 'SharePoint SPFX'], href: '' },
       { name: 'Zignals Digital Workplace (Alight)', desc: 'Développé la fonctionnalité Teams Governance pour la plateforme digital-workplace Microsoft 365 d’Alight.', stack: ['React', 'SharePoint SPFX', 'Microsoft Teams', 'Node.js'], href: '' },
-      { name: 'Intranets SharePoint d’entreprise', desc: 'Intranets SPFX, gestion documentaire et automatisation Power Apps pour Cofat, Merck, Metafinaz et Université Centrale.', stack: ['React', 'SharePoint SPFX', 'Power Apps', 'Office 365'], href: '' },
+      { name: 'Intranets SharePoint d’entreprise', desc: 'Intranets SPFX, gestion documentaire et automatisation Power Apps pour des clients grands comptes.', stack: ['React', 'SharePoint SPFX', 'Power Apps', 'Office 365'], href: '' },
     ],
   },
   experience: {
@@ -168,7 +168,7 @@ export const fr: Dictionary = {
         tech: [],
       },
       {
-        company: 'Navoy', title: 'Tech Lead (MERN, temps partiel)', period: 'Avr. 2024 — Aujourd’hui', location: 'Remote',
+        company: 'Navoy', title: 'Cofondateur & Tech Lead (MERN, temps partiel)', period: 'Avr. 2024 — Aujourd’hui', location: 'Remote',
         summary: 'A piloté l’ingénierie d’une plateforme de voyage IA ; auteur de son serveur MCP.',
         bullets: [
           'Conçu et maintenu le serveur Model Context Protocol (MCP) de la plateforme : un microservice NestJS exposant 10 outils typés (recherche d’hôtels, de vols et d’activités ; création et édition d’itinéraires) aux agents IA du produit via JSON-RPC 2.0. J’ai implémenté le protocole directement (initialize, tools/list, tools/call, négociation de version, codes d’erreur de la spécification) plutôt que via une bibliothèque tierce.',
@@ -203,7 +203,7 @@ export const fr: Dictionary = {
         link: 'https://www.devwise.tn/',
       },
       {
-        company: 'Marquet-360-Degree (M-360-D)', title: 'Tech Lead (Node.js / React.js)', period: 'Août 2023 — Avr. 2024', location: 'Tunis, Tunisie',
+        company: 'Market 360 Degrees', title: 'Tech Lead (Node.js / React.js)', period: 'Août 2023 — Avr. 2024', location: 'Tunis, Tunisie',
         summary: 'Encadré une équipe React et Node.js ; géré la relation client et la livraison.',
         bullets: [
           'Dirigé une équipe de développeurs React.js/Node.js, livrant de nouvelles fonctionnalités et améliorant le code existant.',
@@ -216,7 +216,7 @@ export const fr: Dictionary = {
         summary: 'De développeur à lead front-end sur des produits SharePoint et React.',
         bullets: [
           'Dirigé une équipe front-end livrant des interfaces React + SharePoint SPFX responsives (BeExpert), dans les délais et selon les standards de qualité.',
-          'Livré des solutions SharePoint SPFX / React pour plus de 5 clients grands comptes dont Cofat et Merck : intranets, gestion documentaire et intégrations Power Apps sur mesure.',
+          'Livré des solutions SharePoint SPFX / React pour plus de 5 clients grands comptes : intranets, gestion documentaire et intégrations Power Apps sur mesure.',
           'Piloté la performance, la compatibilité multi-navigateurs et l’accessibilité, tout en encadrant les membres de l’équipe.',
         ],
         tech: ['React', 'TypeScript', 'SharePoint SPFX', 'JavaScript', 'Bootstrap', 'Node.js'],
@@ -286,7 +286,7 @@ export const fr: Dictionary = {
       { label: 'Localisation', value: 'Nabeul, Tunisie · Remote-first' },
       { label: 'Langues', value: 'Arabe (natif) · Français (B2) · Anglais (B2)' },
       { label: 'Focus', value: 'Full-stack · Outils pour agents IA · Architecture système' },
-      { label: 'Formation', value: 'Diplôme d’ingénieur, Réseaux & Communication · ENIG, 2019 (mention)' },
+      { label: 'Formation', value: 'Diplôme d’ingénieur, Réseaux & Communication · ENIG, 2019' },
     ],
     photoAlt: 'Portrait d’Alaeddine Tabbane',
   },

@@ -60,7 +60,7 @@ export const en: Dictionary = {
         tagline: 'An AI travel agent, and the MCP server its agents call',
         outcome: '10 typed MCP tools in production, behind three access scopes.',
         year: '2024 — present',
-        role: 'Technical Lead',
+        role: 'Co-Founder & Technical Lead',
         stack: ['Next.js', 'NestJS', 'TypeScript', 'MCP', 'JSON-RPC 2.0', 'PostgreSQL', 'MongoDB', 'Redis', 'Stripe', 'Capacitor', 'Zod', 'OpenAPI'],
         links: [{ label: 'navoy.io', href: 'https://navoy.io/' }],
         summary: 'An AI travel platform that turns a few preferences into a day-by-day itinerary and books hotels and transfers in one place. I led the engineering, and I wrote the MCP server that gives its AI agents typed, scoped access to hotel, flight and activity search.',
@@ -149,7 +149,7 @@ export const en: Dictionary = {
     enterprise: [
       { name: 'BeExpert — Corporate LMS (Alight)', desc: 'Front-end tech lead on Alight’s corporate learning platform, a collaborative, modern, intelligent LMS.', stack: ['React', 'TypeScript', 'SharePoint SPFX'], href: '' },
       { name: 'Zignals Digital Workplace (Alight)', desc: 'Built the Teams Governance feature for Alight’s Microsoft 365 digital-workplace platform.', stack: ['React', 'SharePoint SPFX', 'Microsoft Teams', 'Node.js'], href: '' },
-      { name: 'Enterprise SharePoint intranets', desc: 'SPFX intranets, document management and Power Apps automation for Cofat, Merck, Metafinaz and Université Centrale.', stack: ['React', 'SharePoint SPFX', 'Power Apps', 'Office 365'], href: '' },
+      { name: 'Enterprise SharePoint intranets', desc: 'SPFX intranets, document management and Power Apps automation for enterprise clients.', stack: ['React', 'SharePoint SPFX', 'Power Apps', 'Office 365'], href: '' },
     ],
   },
   experience: {
@@ -168,7 +168,7 @@ export const en: Dictionary = {
         tech: [],
       },
       {
-        company: 'Navoy', title: 'Technical Lead (MERN, part-time)', period: 'Apr 2024 — Present', location: 'Remote',
+        company: 'Navoy', title: 'Co-Founder & Technical Lead (MERN, part-time)', period: 'Apr 2024 — Present', location: 'Remote',
         summary: 'Led the engineering of an AI travel platform; author of its MCP server.',
         bullets: [
           'Built and owned the platform’s Model Context Protocol (MCP) server: a NestJS microservice exposing 10 typed tools (hotel, flight and activity search; itinerary creation and editing) to the product’s AI agents over JSON-RPC 2.0. I implemented the protocol directly (initialize, tools/list, tools/call, version negotiation, spec error codes) rather than through a wrapper library.',
@@ -203,7 +203,7 @@ export const en: Dictionary = {
         link: 'https://www.devwise.tn/',
       },
       {
-        company: 'Marquet-360-Degree (M-360-D)', title: 'Technical Lead (Node.js / React.js)', period: 'Aug 2023 — Apr 2024', location: 'Tunis, Tunisia',
+        company: 'Market 360 Degrees', title: 'Technical Lead (Node.js / React.js)', period: 'Aug 2023 — Apr 2024', location: 'Tunis, Tunisia',
         summary: 'Led a React and Node.js team; owned client communication and delivery.',
         bullets: [
           'Led a team of React.js/Node.js developers, shipping new features and improving the existing codebase.',
@@ -216,7 +216,7 @@ export const en: Dictionary = {
         summary: 'From developer to front-end lead on SharePoint and React products.',
         bullets: [
           'Led a front-end team delivering responsive React + SharePoint SPFX interfaces (BeExpert) on time and to quality standards.',
-          'Delivered SharePoint SPFX / React solutions for 5+ enterprise clients including Cofat and Merck: intranets, document management and custom Power Apps integrations.',
+          'Delivered SharePoint SPFX / React solutions for 5+ enterprise clients: intranets, document management and custom Power Apps integrations.',
           'Drove performance optimization, cross-browser compatibility and accessibility while mentoring team members.',
         ],
         tech: ['React', 'TypeScript', 'SharePoint SPFX', 'JavaScript', 'Bootstrap', 'Node.js'],
@@ -286,7 +286,7 @@ export const en: Dictionary = {
       { label: 'Location', value: 'Nabeul, Tunisia · Remote-first' },
       { label: 'Languages', value: 'Arabic (native) · French (B2) · English (B2)' },
       { label: 'Focus', value: 'Full-stack · AI agent tooling · System architecture' },
-      { label: 'Education', value: 'Engineering Diploma, Networks & Communication · ENIG, 2019 (Honors)' },
+      { label: 'Education', value: 'Engineering Diploma, Networks & Communication · ENIG, 2019' },
     ],
     photoAlt: 'Portrait of Alaeddine Tabbane',
   },
